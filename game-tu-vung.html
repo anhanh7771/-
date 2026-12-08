@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Master - Korean</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#dbeafe,#ede9fe);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    padding: 30px;
+    border-radius: 22px;
+    box-shadow: 0 12px 40px #64748b30;
+}
+
+h1 {
+    text-align: center;
+    color: #4338ca;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    flex: 1;
+    text-align: center;
+    background: #eef2ff;
+    border-radius: 12px;
+    padding: 12px 5px;
+    color: #4338ca;
+    font-weight: bold;
+}
+
+.progress {
+    height: 9px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #6366f1;
+    transition: .3s;
+}
+
+.question {
+    text-align: center;
+    background: #f5f3ff;
+    padding: 30px 15px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.question small {
+    color: #7c3aed;
+    font-weight: bold;
+}
+
+.word {
+    font-size: 38px;
+    font-weight: bold;
+    color: #312e81;
+    margin: 15px 0;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.option {
+    padding: 16px 8px;
+    border: 2px solid #e2e8f0;
+    background: white;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+    border-color: #6366f1;
+    background: #eef2ff;
+}
+
+.option.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+}
+
+.option.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+.option:disabled {
+    cursor: default;
+}
+
+.feedback {
+    text-align: center;
+    min-height: 30px;
+    margin: 18px 0;
+    font-weight: bold;
+}
+
+button.main {
+    width: 100%;
+    border: none;
+    padding: 15px;
+    border-radius: 12px;
+    background: #4f46e5;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button.main:hover {
+    background: #3730a3;
+}
+
+button:disabled {
+    opacity: .65;
+}
+
+.result {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+}
+
+.result h2 {
+    color: #4338ca;
+    font-size: 28px;
+}
+
+@media(max-width:450px) {
+    .container { padding: 20px; }
+    .word { font-size: 30px; }
+    .option { font-size: 14px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🎯 VOCABULARY MASTER</h1>
+<p class="subtitle">Trò chơi học từ vựng tiếng Hàn</p>
+
+<div class="stats">
+    <div class="stat">⭐ Điểm<br><span id="score">0</span></div>
+    <div class="stat">📝 Câu hỏi<br><span id="number">1</span></div>
+    <div class="stat">✅ Chính xác<br><span id="accuracy">0%</span></div>
+</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progress"></div>
+</div>
+
+<div id="game">
+    <div class="question">
+        <small>HÃY CHỌN NGHĨA TIẾNG VIỆT</small>
+        <div class="word" id="word">안녕하세요</div>
+        <small>Tiếng Hàn → Tiếng Việt</small>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="main" id="next" onclick="nextQuestion()" disabled>
+        Câu tiếp theo →
+    </button>
+</div>
+
+<div class="result" id="result">
+    <h2>🎉 Hoàn thành!</h2>
+    <p id="finalScore"></p>
+    <p id="message"></p>
+    <button class="main" onclick="restart()">Chơi lại 🔄</button>
+</div>
+
+</div>
+
+<script>
+const vocabulary = [
+    {ko:"안녕하세요",vi:"Xin chào"},
+    {ko:"감사합니다",vi:"Cảm ơn"},
+    {ko:"학교",vi:"Trường học"},
+    {ko:"친구",vi:"Bạn bè"},
+    {ko:"가족",vi:"Gia đình"},
+    {ko:"음식",vi:"Thức ăn"},
+    {ko:"물",vi:"Nước"},
+    {ko:"책",vi:"Sách"},
+    {ko:"공부하다",vi:"Học tập"},
+    {ko:"먹다",vi:"Ăn"},
+    {ko:"마시다",vi:"Uống"},
+    {ko:"가다",vi:"Đi"},
+    {ko:"오다",vi:"Đến"},
+    {ko:"사랑",vi:"Tình yêu"},
+    {ko:"날씨",vi:"Thời tiết"},
+    {ko:"오늘",vi:"Hôm nay"},
+    {ko:"내일",vi:"Ngày mai"},
+    {ko:"어제",vi:"Hôm qua"},
+    {ko:"시간",vi:"Thời gian"},
+    {ko:"돈",vi:"Tiền"},
+    {ko:"시장",vi:"Chợ"},
+    {ko:"병원",vi:"Bệnh viện"},
+    {ko:"회사",vi:"Công ty"},
+    {ko:"도서관",vi:"Thư viện"},
+    {ko:"자동차",vi:"Ô tô"}
+];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let correct = 0;
+let answered = false;
+
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+    questions = shuffle(vocabulary).slice(0,10);
+    current = 0;
+    score = 0;
+    correct = 0;
+
+    document.getElementById("game").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    updateStats();
+    showQuestion();
+}
+
+function showQuestion() {
+    answered = false;
+
+    const q = questions[current];
+
+    document.getElementById("word").textContent = q.ko;
+    document.getElementById("number").textContent = current + 1;
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("next").disabled = true;
+
+    document.getElementById("progress").style.width =
+        (current / questions.length * 100) + "%";
+
+    let wrongAnswers = shuffle(
+        vocabulary.filter(v => v.vi !== q.vi)
+    ).slice(0,3);
+
+    let choices = shuffle([q,...wrongAnswers]);
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    choices.forEach(item => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = item.vi;
+
+        button.onclick = () => checkAnswer(button,item.vi,q.vi);
+
+        options.appendChild(button);
+    });
+}
+
+function checkAnswer(button,selected,answer) {
+    if(answered) return;
+    answered = true;
+
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(b => {
+        b.disabled = true;
+
+        if(b.textContent === answer) {
+            b.classList.add("correct");
+        }
+    });
+
+    const feedback = document.getElementById("feedback");
+
+    if(selected === answer) {
+        score += 10;
+        correct++;
+        feedback.textContent = "🎉 Chính xác! +10 điểm";
+        feedback.style.color = "#16a34a";
+    } else {
+        button.classList.add("wrong");
+        feedback.textContent = "❌ Chưa đúng! Đáp án: " + answer;
+        feedback.style.color = "#dc2626";
+    }
+
+    updateStats();
+    document.getElementById("next").disabled = false;
+}
+
+function updateStats() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("accuracy").textContent =
+        current === 0 && !answered
+        ? "0%"
+        : Math.round(correct / (current + (answered ? 1 : 0)) * 100) + "%";
+}
+
+function nextQuestion() {
+    if(!answered) return;
+
+    current++;
+
+    if(current >= questions.length) {
+        finishGame();
+    } else {
+        showQuestion();
+    }
+}
+
+function finishGame() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").textContent =
+        "Điểm của bạn: " + score + "/100";
+
+    document.getElementById("message").textContent =
+        "Bạn trả lời đúng " + correct + "/10 câu. " +
+        (correct >= 8 ? "Rất xuất sắc! 🏆" :
+        correct >= 5 ? "Khá tốt! Hãy tiếp tục nhé!" :
+        "Hãy luyện tập thêm mỗi ngày nhé!");
+}
+
+function restart() {
+    startGame();
+}
+
+startGame();
+</script>
+</body>
+</html>
